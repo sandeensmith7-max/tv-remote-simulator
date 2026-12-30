@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Remote Simulator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #0b1020; color: white; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px; }
+  .tv { background: #05070d; border: 3px solid #26304d; border-radius: 18px; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px; }
+  .tv.off { background: #111; color: #777; }
+  .channel { font-size: 42px; font-weight: 800; }
+  .show { font-size: 18px; opacity: .9; margin-top: 6px; }
+  .meta { margin-top: 14px; font-size: 14px; opacity: .85; }
+  .remote { margin-top: 14px; background: #151c31; border: 1px solid #26304d; border-radius: 22px; padding: 14px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  button { border: 1px solid #33415f; background: #202a45; color: white; border-radius: 14px; padding: 14px 8px; font-weight: 700; cursor: pointer; }
+  button:active { transform: scale(.98); }
+  .power { background: #e5484d; border-color: #e5484d; }
+  .accent { background: #38b6ff; color: #0a1622; border-color: #38b6ff; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #9fb0d0; margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="tv" class="tv"></div>
+  <div class="remote">
+    <div class="row">
+      <button class="power" onclick="press('power')">Power</button>
+      <button onclick="press('input')">Input</button>
+      <button onclick="press('mute')">Mute</button>
+    </div>
+    <div class="label">Channel</div>
+    <div class="row2">
+      <button onclick="press('chDown')">CH -</button>
+      <button onclick="press('chUp')">CH +</button>
+    </div>
+    <div class="label">Volume</div>
+    <div class="row2">
+      <button onclick="press('volDown')">VOL -</button>
+      <button onclick="press('volUp')">VOL +</button>
+    </div>
+    <div class="label">Apps</div>
+    <div class="row">
+      <button onclick="press('app:YouTube')">YouTube</button>
+      <button onclick="press('app:Netflix')">Netflix</button>
+      <button onclick="press('app:Tubi')" class="accent">Tubi</button>
+    </div>
+  </div>
+</div>
+<script>
+  // These are the channels the fake TV can show.
+  const channels = [
+    { n: 2, name: 'News' },
+    { n: 5, name: 'Sports' },
+    { n: 8, name: 'Movies' },
+    { n: 12, name: 'Home Theater Demo' },
+    { n: 20, name: 'Music Videos' }
+  ];
+
+  // These are the inputs the fake TV can switch between.
+  const inputs = ['HDMI 1', 'HDMI 2', 'Antenna', 'Apps'];
+
+  // This is the TV memory. It remembers power, channel, volume, mute, input, and app.
+  let state = { power: true, channel: 3, volume: 24, muted: false, input: 0, app: '' };
+
+  // This redraws the TV screen after every button press.
+  function render() {
+    const tv = document.getElementById('tv');
+    if (!state.power) {
+      tv.className = 'tv off';
+      tv.innerHTML = '<div class="channel">TV OFF</div><div class="show">Press Power to turn it back on.</div>';
+      return;
+    }
+    tv.className = 'tv';
+    const c = channels[state.channel];
+    const title = state.app ? state.app : 'Channel ' + c.n;
+    const sub = state.app ? 'App opened from the remote' : c.name;
+    tv.innerHTML = '<div class="channel">' + title + '</div><div class="show">' + sub + '</div><div class="meta">Input: ' + inputs[state.input] + ' - Volume: ' + (state.muted ? 'Muted' : state.volume) + '</div>';
+  }
+
+  // This is the instruction list for every remote button.
+  function press(action) {
+    if (action === 'power') { state.power = !state.power; render(); return; }
+    if (!state.power) { render(); return; }
+    if (action === 'chUp') { state.app = ''; state.channel = (state.channel + 1) % channels.length; }
+    if (action === 'chDown') { state.app = ''; state.channel = (state.channel - 1 + channels.length) % channels.length; }
+    if (action === 'volUp') { state.muted = false; state.volume = Math.min(100, state.volume + 2); }
+    if (action === 'volDown') { state.muted = false; state.volume = Math.max(0, state.volume - 2); }
+    if (action === 'mute') { state.muted = !state.muted; }
+    if (action === 'input') { state.input = (state.input + 1) % inputs.length; state.app = ''; }
+    if (action.startsWith('app:')) { state.app = action.slice(4); state.input = 3; }
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
